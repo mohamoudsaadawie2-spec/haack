@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>نظام الفحص المتقدم</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: monospace;
+}
+
+/* الخلفية */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* المربع */
+.box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 480px;
+  height: 300px;
+  background: #001f4d;
+  border: 2px solid #00aaff;
+  padding: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 25px #00aaff;
+  color: white;
+}
+
+/* الملفات */
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 6px;
+  background: rgba(0,0,0,0.3);
+  border-left: 3px solid #00aaff;
+  animation: pop 0.2s ease-in-out;
+}
+
+@keyframes pop {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* النهاية */
+.final {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center;
+  color: red;
+  font-size: 28px;
+  padding: 20px;
+  border: 2px solid #00aaff;
+  display: none;
+  box-shadow: 0 0 30px #00aaff;
+  background: rgba(0,0,0,0.9);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="box" id="box"></div>
+
+<div class="final" id="final">
+تم اختراق جهازك بلكامل الهاكر محمود سعداوي
+</div>
+
+<script>
+
+// ===== MATRIX =====
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*";
+const fontSize = 16;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function draw(){
+  ctx.fillStyle = "rgba(0,0,0,0.1)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  for(let i=0;i<drops.length;i++){
+    const text = chars[Math.floor(Math.random()*chars.length)];
+
+    ctx.fillStyle = Math.random()>0.5 ? "#00ff9f" : "#00b7ff";
+    ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+
+    if(drops[i]*fontSize > canvas.height){
+      drops[i]=0;
+    }
+    drops[i]++;
+  }
+}
+
+setInterval(draw, 35);
+
+// ===== SOUND =====
+let audioCtx;
+function beep(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+
+  o.type = "square";
+  o.frequency.value = 900;
+
+  g.gain.value = 0.06;
+
+  o.connect(g);
+  g.connect(audioCtx.destination);
+
+  o.start();
+  setTimeout(()=>o.stop(), 60);
+}
+
+// ===== VIBRATION =====
+function vibrate(){
+  if(navigator.vibrate){
+    navigator.vibrate(100);
+  }
+}
+
+// ===== النظام =====
+const box = document.getElementById("box");
+
+const files = [
+{icon:"📁", text:"تم الوصول لملفات النظام"},
+{icon:"🎵", text:"تم الوصول لتعريفات الصوت"},
+{icon:"📄", text:"تم استخراج المستندات"},
+{icon:"⚙️", text:"جاري تحليل النظام"},
+{icon:"🔒", text:"تم تجاوز الحماية الأمنية"},
+{icon:"☠", text:"تم اختراق النظام بنجاح"}
+];
+
+let i = 0;
+
+function showFile(file, cb){
+
+  const div = document.createElement("div");
+  div.className = "file";
+  div.innerHTML = `${file.icon} ${file.text}`;
+
+  box.appendChild(div);
+
+  beep();
+  vibrate();
+
+  setTimeout(cb, 400); // ⏱️ كل سطر 1 ثانية
+}
+
+function start(){
+
+  function next(){
+    if(i < files.length){
+
+      showFile(files[i], ()=>{
+        i++;
+        setTimeout(next, 1000); // ⏱️ بين كل سطر
+
+      });
+
+    } else {
+
+      setTimeout(()=>{
+        box.style.display = "none";
+        document.getElementById("final").style.display = "block";
+      }, 500); // ⚡ نهاية أسرع
+    }
+  }
+
+  next();
+}
+
+setTimeout(start, 1000);
+
+</script>
+
+</body>
+</html>
